@@ -1,0 +1,43 @@
+[package]
+name = "agentmux"
+version = "0.1.0"
+edition = "2024"
+description = "Drive console agent CLIs — Claude Code, OpenAI Codex, Cursor Agent — from Rust with a unified streaming API."
+license = "MIT"
+repository = "https://github.com/CrazyPit/agentmux"
+readme = "README.md"
+keywords = ["llm", "agent", "claude", "codex", "cursor"]
+categories = ["api-bindings", "command-line-utilities"]
+
+[lints.rust]
+warnings = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_docs = "deny"
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+cargo = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+# Many internal types intentionally repeat the module name (e.g. claude
+# module defines ClaudeProvider) — that is the correct local naming.
+module_name_repetitions = "allow"
+# Transitive dependency graph (via tracing / serde) sometimes pins
+# different versions of small utility crates; not our problem to police.
+multiple_crate_versions = "allow"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+dirs = "5"

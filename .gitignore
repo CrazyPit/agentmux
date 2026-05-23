@@ -1,0 +1,19 @@
+/target
+Cargo.lock
+
+# IDE & editor noise
+/.idea
+/.vscode
+*.iml
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Local scratch
+/tmp
+/.context
