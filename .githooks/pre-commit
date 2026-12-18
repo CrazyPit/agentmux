@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Seconds, not minutes: a slow hook gets skipped. The rest runs before a push.
+set -euo pipefail
+gitleaks git --pre-commit --staged --redact --no-banner
+just fmt-check typos

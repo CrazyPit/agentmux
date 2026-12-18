@@ -1,0 +1,7 @@
+[profile.default]
+slow-timeout = { period = "20s", terminate-after = 3 }
+leak-timeout = { period = "2s", result = "fail" }
+fail-fast = false
+
+[profile.ci]
+retries = 0 # A flaky test is a bug in the test or in the code. Never hide it with a retry.

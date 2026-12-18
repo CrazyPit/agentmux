@@ -1,0 +1,25 @@
+# A dependency that was fine yesterday may have an advisory today, with no change of ours.
+name: advisories
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deny:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        with:
+          tool: just@1.43.0,cargo-deny@0.22.2
+          # A name it does not know is an error, and not a search among strangers' packages.
+          fallback: none
+      - run: just deny

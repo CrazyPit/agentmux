@@ -1,0 +1,2 @@
+# Without it our own lints refuse most broken versions before a test sees them.
+cap_lints = true

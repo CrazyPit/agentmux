@@ -1,0 +1,22 @@
+version: 2
+# Ordinary updates wait two weeks after their release, as AGENTS.md says. Security updates do not wait:
+# Dependabot opens those at once, whatever the cooldown.
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      compatible:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]

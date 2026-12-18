@@ -1,0 +1,6 @@
+include = ["**/*.toml"]
+exclude = ["target/**"]
+
+[formatting]
+column_width = 110
+align_comments = false

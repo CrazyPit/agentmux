@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# The same checks as CI.
+set -euo pipefail
+just check

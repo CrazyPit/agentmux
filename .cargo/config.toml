@@ -1,0 +1,11 @@
+[build]
+# A warning fails the build everywhere, not only in CI.
+warnings = "deny"
+
+[registry]
+# Most malicious releases are found and yanked within days. Cargo refuses a version younger than this.
+global-min-publish-age = "14 days"
+
+[resolver]
+incompatible-publish-age = "deny"
+incompatible-rust-versions = "fallback"
