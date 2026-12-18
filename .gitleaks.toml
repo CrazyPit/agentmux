@@ -1,0 +1,9 @@
+# Secrets must not get into the history: deleting one later does not take it back.
+title = "agentmux"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Build output"
+paths = ['''^\./?target/''', '''^target/''', '''^mutants\.out''']

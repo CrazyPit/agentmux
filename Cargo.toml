@@ -1,43 +1,138 @@
 [package]
 name = "agentmux"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "Drive console agent CLIs — Claude Code, OpenAI Codex, Cursor Agent — from Rust with a unified streaming API."
+rust-version = "1.100"
+description = "Drive console agents (Claude Code, OpenAI Codex, Cursor Agent, Grok Build) from Rust through one streaming API."
 license = "MIT"
 repository = "https://github.com/CrazyPit/agentmux"
 readme = "README.md"
 keywords = ["llm", "agent", "claude", "codex", "cursor"]
 categories = ["api-bindings", "command-line-utilities"]
 
+# A new dependency needs a comment that says what it gives us. See AGENTS.md, "Dependencies".
+[dependencies]
+# Locks that cannot be poisoned, so taking one never needs an unwrap.
+parking_lot = "0.12.5"
+# Kills a whole process group without `unsafe`: an agent has children of its own.
+rustix = { version = "1.1.4", default-features = false, features = ["process", "std"] }
+# Reads what the agents print, and writes our events for a frontend.
+serde = { version = "1.0.228", features = ["derive"] }
+# The agents speak JSON, one object per line. Before 1.0.156 deep nesting overflows the stack.
+serde_json = "1.0.157"
+# Derives the error type.
+thiserror = "2.0.18"
+# Structured logs.
+tracing = "0.1.44"
+
+[dev-dependencies]
+# Feeds the parsers lines nobody thought of.
+proptest = "1.11.0"
+# Folders for the fake agents.
+tempfile = "3.23.0"
+
 [lints.rust]
-warnings = "deny"
-unsafe_op_in_unsafe_fn = "deny"
+unsafe_code = "forbid"
 missing_docs = "deny"
-unsafe_code = "deny"
+missing_debug_implementations = "deny"
+unreachable_pub = "deny"
+unused_crate_dependencies = "allow" # Fires on every integration test; cargo-machete checks unused dependencies.
+unused_lifetimes = "deny"
+unused_qualifications = "deny"
+unused_results = "allow" # `unused_must_use` and `let_underscore_must_use` cover results that matter.
+elided_lifetimes_in_paths = "deny"
+explicit_outlives_requirements = "deny"
+let_underscore_drop = "deny"
+meta_variable_misuse = "deny"
+non_ascii_idents = "forbid"
+redundant_lifetimes = "deny"
+single_use_lifetimes = "deny"
+trivial_casts = "deny"
+trivial_numeric_casts = "deny"
+unnameable_types = "deny"
+future_incompatible = { level = "deny", priority = -1 }
+keyword_idents = { level = "deny", priority = -1 }
+let_underscore = { level = "deny", priority = -1 }
+nonstandard_style = { level = "deny", priority = -1 }
+rust_2018_idioms = { level = "deny", priority = -1 }
+unused = { level = "deny", priority = -1 }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "allow"
+bare_urls = "deny"
+invalid_html_tags = "deny"
+unescaped_backticks = "deny"
 
 [lints.clippy]
-all = { level = "deny", priority = -1 }
-pedantic = { level = "deny", priority = -1 }
-cargo = { level = "deny", priority = -1 }
+all = { level = "deny", priority = -2 }
+pedantic = { level = "deny", priority = -2 }
+cargo = { level = "deny", priority = -2 }
+nursery = { level = "deny", priority = -2 }
+
+# No panics in production code.
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
+panic_in_result_fn = "deny"
 todo = "deny"
 unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+string_slice = "deny"
+get_unwrap = "deny"
+unwrap_in_result = "deny"
+exit = "deny"
+
+# No silent number bugs.
+arithmetic_side_effects = "deny"
+integer_division = "deny"
+as_conversions = "deny"
+float_arithmetic = "deny"
+float_cmp_const = "deny"
+lossy_float_literal = "deny"
+
+# No lost errors and no leaked data.
+let_underscore_must_use = "deny"
+let_underscore_untyped = "deny"
+map_err_ignore = "deny"
+error_impl_error = "deny"
 dbg_macro = "deny"
 print_stdout = "deny"
 print_stderr = "deny"
-missing_errors_doc = "deny"
-missing_panics_doc = "deny"
-# Many internal types intentionally repeat the module name (e.g. claude
-# module defines ClaudeProvider) — that is the correct local naming.
-module_name_repetitions = "allow"
-# Transitive dependency graph (via tracing / serde) sometimes pins
-# different versions of small utility crates; not our problem to police.
-multiple_crate_versions = "allow"
+use_debug = "deny"
+mem_forget = "deny"
+rc_mutex = "deny"
+mutex_atomic = "deny"
+same_name_method = "deny"
+infinite_loop = "deny"
+verbose_file_reads = "deny"
+filetype_is_file = "deny"
+create_dir = "deny"
 
-[dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tracing = "0.1"
-dirs = "5"
+# An exception is visible, explained and goes away when it stops being needed.
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+# Readable code.
+clone_on_ref_ptr = "deny"
+rest_pat_in_fully_bound_structs = "deny"
+wildcard_enum_match_arm = "deny"
+try_err = "deny"
+str_to_string = "deny"
+empty_structs_with_brackets = "deny"
+if_then_some_else_none = "deny"
+semicolon_inside_block = "deny"
+unneeded_field_pattern = "deny"
+mod_module_files = "deny"
+redundant_type_annotations = "deny"
+tests_outside_test_module = "allow" # Integration tests in tests/ are outside a module by design.
+excessive_nesting = "deny"
+
+# Noise: these fight the rules above or our layout.
+module_name_repetitions = "allow"
+missing_errors_doc = "allow" # The error enum documents each case; see AGENTS.md, "Errors".
+multiple_crate_versions = "allow" # `cargo deny` owns duplicate versions.
+redundant_pub_crate = "allow" # Contradicts rustc's `unreachable_pub`.
+option_if_let_else = "allow"
+significant_drop_tightening = "allow" # Too many false positives on short critical sections.

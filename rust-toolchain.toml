@@ -1,0 +1,5 @@
+# The one place that names the compiler version. CI and every developer use exactly this one.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt", "llvm-tools"]
